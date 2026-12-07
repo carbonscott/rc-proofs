@@ -178,7 +178,7 @@ page = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name=
     <div class="eyebrow">{host} (exe.dev VM, Ubuntu 24.04) · user exedev · 2026-12-07, {t0}–{t1} UTC · carbonscott/rc @ {commit} (pull request #{pr}), master @ {base} · Neovim 0.9.5 and Vim 9.1 · one unedited take · single self-contained file</div>
     <h1>{title}</h1>
     <p class="lede">While min-easymotion waits for a key (after <code>[f</code> at <code>Char:</code>, and while its labels are shown), Vim and Neovim move the terminal's cursor to the command line, so the cursor's place in the text was lost. That was the report: three screenshots with the cursor on the E of Emoji, then after <code>Char:</code>, then at the far end of the ruler. The fix draws the cursor's cell in reverse video for as long as the plugin waits, and takes it away at the jump or the cancel. Below, one unedited take shows master, then the fix, in the user's own vimrc. Then a 13-case test in both editors (<b>{fix_ok} of {fix_n}</b> pass with the fix, {mas_ok} of {mas_n} on master), and a read-back that replays the recording in a separate terminal emulator. <b>Click any screenshot to zoom.</b></p>
-    <div class="links"><a href="{repo}/pull/{pr}">Pull request #{pr}</a><a href="{repo}/blob/{commit}/bundle/vim-min-easymotion/plugin/min-easymotion.vim">The plugin at {commit}</a><a href="{repo}/blob/{commit}/bundle/vim-min-easymotion/test/e2e.py">The test</a><a href="src/index.html">This page's scripts</a></div>
+    <div class="links"><a href="{repo}/pull/{pr}">Pull request #{pr} (private repo)</a><a href="{repo}/blob/{commit}/bundle/vim-min-easymotion/plugin/min-easymotion.vim">The plugin at {commit}</a><a href="{repo}/blob/{commit}/bundle/vim-min-easymotion/test/e2e.py">The test</a><a href="src/index.html">This page's scripts</a></div>
   </header>
   <section aria-label="Verdicts"><div class="verdicts">
     <div class="verdict"><div class="k">Cursor marked at every wait <span class="chip pass">PASS</span></div><div class="v">{mark_fix} of {mark_n} waits in the test<br>Char:, labels, second key</div></div>
@@ -236,7 +236,7 @@ page = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name=
   </section>
   <section>
     <h2>Run it again</h2>
-    <p class="muted">Needs tmux, Neovim, Vim as <code>vim.basic</code>, Python 3, asciinema and uv. Everything runs in a throwaway home with private tmux servers; your own <code>~/.vim</code> is not touched.</p>
+    <p class="muted">carbonscott/rc is private, so this needs read access to it. Needs tmux, Neovim, Vim as <code>vim.basic</code>, Python 3, asciinema and uv. Everything runs in a throwaway home with private tmux servers; your own <code>~/.vim</code> is not touched.</p>
     <pre>git clone {repo} rc && cd rc && git checkout {commit}
 python3 bundle/vim-min-easymotion/test/e2e.py                  # the test alone: {fix_n} checks, under a minute
 git worktree add ../rc-master {base}
@@ -253,6 +253,7 @@ python3 src/build.py /tmp/em-take proof.html</pre>
       <p>No person typed during the take. <code>run.sh</code> sent every key with <code>tmux send-keys</code> and waited for the screen before each next key. <code>label.py</code> read the screen only to choose the two-key label to type (it chose j, then d). pyte came from a uv cache filled before the recording, so nothing was fetched during the take.</p>
       <p>Three earlier takes were discarded. Take 1 stopped in the test chapter: <code>run.sh</code> waited only 15 s for the shell prompt, and the test on master takes longer. Take 2 ran to the end, but tmux read each <code>;</code> typed as its own command separator, so the first three commands were mangled; the read-back also failed, as the <code>clock</code> line it needs was never printed. Take 3 was clean, but its screenshots showed finding 4, and the fix for it (ad01288) needed a new take.</p>
       <p>The test also ran outside the take: 106 of 106 with the fix and 64 of 106 on master. Those are the same results as inside it.</p>
+      <p>Where it lives: carbonscott/rc is private, and GitHub Pages is not available for private repositories on this account's plan, so this page is published in the public repository carbonscott/rc-proofs, which holds only proof pages. Links into carbonscott/rc need access to it.</p>
       <p>No redaction was needed. The page shows the VM's host name and user, and throwaway paths under <code>/tmp</code>; the note in the editor is made up for the test, not the user's own. It was searched for the user's email address and real home path, inside the decompressed recording too, and contains neither.</p>
       <p>Left in place: the throwaway home and raw files in the session's scratch folder. <code>run.sh</code> stopped its tmux server when it finished.</p>
     </div>
