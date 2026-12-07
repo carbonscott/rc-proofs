@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scripts for the min-easymotion cursor proof</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f26}code{font:14px ui-monospace,monospace}li{margin:.3rem 0}</style></head><body>
+<h1>Scripts for the min-easymotion cursor proof</h1>
+<p>The <a href="../index.html">proof page</a> was made with these files, in this order. The test they run, <code>bundle/vim-min-easymotion/test/e2e.py</code>, is in the repository itself.</p>
+<ol>
+<li><a href="run.sh"><code>run.sh</code></a>: records one take with asciinema, driving Neovim and Vim through tmux, and snapshots the screen.</li>
+<li><a href="label.py"><code>label.py</code></a>: reads the screen during the take to choose the two-key label to type.</li>
+<li><a href="matrix.py"><code>matrix.py</code></a>: prints the test's results on master and on the fix, side by side.</li>
+<li><a href="readback.py"><code>readback.py</code></a>: the independent read-back; replays the recording in pyte.</li>
+<li><a href="shots.py"><code>shots.py</code></a> and <a href="render.py"><code>render.py</code></a>: draw the annotated screenshots.</li>
+<li><a href="build.py"><code>build.py</code></a>: builds the single-file page.</li>
+<li><code>vendor/</code>: <a href="vendor/asciinema-player.min.js">asciinema-player</a> (Apache-2.0) and the page style from carbonscott/ac (<a href="vendor/page_style.py"><code>page_style.py</code></a>).</li>
+</ol></body></html>
