@@ -1,0 +1,104 @@
+{
+ "_note": "Written before take 2. Buffer lines that must render lit; every other buffer line on screen must render dimmed (ctermfg 240). 'none' = nothing may be dimmed. Windows listed top to bottom. Take 3: focus step changed to 6G (expectation lines 6-9 written before take 3).",
+ "stock_error": {
+  "windows": [
+   "none"
+  ],
+  "lastrow_contains": "Unsupported color scheme"
+ },
+ "off": {
+  "windows": [
+   "none"
+  ]
+ },
+ "on_l6": {
+  "windows": [
+   [
+    6,
+    9
+   ]
+  ]
+ },
+ "on_l8": {
+  "windows": [
+   [
+    6,
+    9
+   ]
+  ]
+ },
+ "blank_l9": {
+  "windows": [
+   [
+    6,
+    10
+   ]
+  ]
+ },
+ "ws_l12": {
+  "windows": [
+   [
+    11,
+    14
+   ]
+  ]
+ },
+ "l13": {
+  "windows": [
+   [
+    13,
+    14
+   ]
+  ]
+ },
+ "textchanged": {
+  "windows": [
+   [
+    13,
+    16
+   ]
+  ]
+ },
+ "undo": {
+  "windows": [
+   [
+    13,
+    14
+   ]
+  ]
+ },
+ "insert": {
+  "windows": [
+   [
+    15,
+    17
+   ]
+  ]
+ },
+ "split": {
+  "windows": [
+   [
+    3,
+    5
+   ],
+   [
+    18,
+    21
+   ]
+  ]
+ },
+ "split_off": {
+  "windows": [
+   "none",
+   "none"
+  ]
+ },
+ "focus": {
+  "windows": [
+   [
+    6,
+    9
+   ]
+  ]
+ }
+}

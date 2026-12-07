@@ -1,0 +1,356 @@
+[
+ {
+  "id": "01-stock-error",
+  "src": "snaps/stock_error.full.ans",
+  "title": "Before: stock limelight.vim errors out in this config",
+  "prov": "indigo-galaxy \u00b7 18:51:30 UTC \u00b7 nvim 0.9.5 \u00b7 take 3",
+  "callouts": [
+   {
+    "from": "Unsupported color scheme",
+    "span": "Unsupported color scheme. g:limelight_conceal_ctermfg required.",
+    "tag": "stock :Limelight",
+    "legend": "Real limelight.vim, loaded with your real vimrc, refuses <code>:Limelight</code>. Your config runs <code>syntax off</code> with no colorscheme, so Normal has no colours to blend, and it demands <code>g:limelight_conceal_ctermfg</code>."
+   },
+   {
+    "from": "# Notes on focus",
+    "to": "so nothing below it is dimmed.",
+    "col1": 80,
+    "tag": "nothing dimmed",
+    "legend": "Nothing is dimmed: out of the box, the original plugin does nothing in this setup."
+   }
+  ]
+ },
+ {
+  "id": "02-off",
+  "src": "snaps/off.full.ans",
+  "title": "Off: real config, min-limelight loaded but not on",
+  "prov": "indigo-galaxy \u00b7 18:51:36 UTC \u00b7 nvim 0.9.5 \u00b7 take 3",
+  "cursor": {
+   "row_text": "A paragraph is a run",
+   "col": 4
+  },
+  "callouts": [
+   {
+    "from": "# Notes on focus",
+    "to": "so nothing below it is dimmed.",
+    "col1": 80,
+    "tag": "all default colour",
+    "legend": "With Limelight off, every line uses the terminal default colour. The cursor is on line 6 (relative number 0)."
+   },
+   {
+    "from": "min-limelight demo",
+    "tag": "host \u00b7 clock",
+    "legend": "tmux status line from the recording: host and wall clock for this frame.",
+    "span": "min-limelight demo"
+   }
+  ]
+ },
+ {
+  "id": "03-on-line6",
+  "src": "snaps/on_l6.full.ans",
+  "title": ":Limelight on line 6: only that paragraph stays lit",
+  "prov": "indigo-galaxy \u00b7 18:51:39 UTC \u00b7 nvim 0.9.5 \u00b7 take 3",
+  "cursor": {
+   "row_text": "A paragraph is a run",
+   "col": 4
+  },
+  "callouts": [
+   {
+    "from": "A paragraph is a run",
+    "to": "Jump with }",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "lit: lines 6\u20139",
+    "legend": "The paragraph under the cursor (lines 6\u20138) and the blank line closing it (9) keep the default colour."
+   },
+   {
+    "from": "# Notes on focus",
+    "to": "The idea is old",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "dimmed: colour 240",
+    "legend": "Everything above is drawn in colour 240, the dark-background default."
+   },
+   {
+    "from": "Two blank lines",
+    "to": "so nothing below it is dimmed.",
+    "from_row_offset": -1,
+    "col1": 80,
+    "tag": "dimmed",
+    "legend": "Everything below is dimmed too, down to the end of the file."
+   },
+   {
+    "from": ":Limelight",
+    "span": ":Limelight",
+    "tag": "one command",
+    "legend": "One command turned it on. The cursor stayed on line 6."
+   }
+  ]
+ },
+ {
+  "id": "04-blank-line9",
+  "src": "snaps/blank_l9.full.ans",
+  "title": "} lands on blank line 9: the paragraph above stays lit",
+  "prov": "indigo-galaxy \u00b7 18:51:46 UTC \u00b7 nvim 0.9.5 \u00b7 take 3",
+  "cursor": {
+   "row": 8,
+   "col": 4
+  },
+  "callouts": [
+   {
+    "from": "A paragraph is a run",
+    "to": "Jump with }",
+    "to_row_offset": 2,
+    "col1": 80,
+    "tag": "lit: lines 6\u201310",
+    "legend": "On a blank line, the lit range runs from the paragraph above through the next blank line (10), the same rule as limelight."
+   },
+   {
+    "from": "Two blank lines",
+    "col1": 80,
+    "tag": "11 stays dim",
+    "legend": "Line 11 stays dimmed because line 10, a second blank, closes the range. With one blank between paragraphs, both sides light up (cursor on line 5 lights 3\u20139 in the parity table)."
+   },
+   {
+    "from": "9,0-1",
+    "span": "9,0-1",
+    "tag": "cursor: line 9",
+    "legend": "Ruler: the cursor is on line 9.",
+    "tagpos": "left"
+   }
+  ]
+ },
+ {
+  "id": "05-whitespace-line",
+  "src": "snaps/ws_l12.full.ans",
+  "title": "A line holding only spaces counts as blank",
+  "prov": "indigo-galaxy \u00b7 18:51:49 UTC \u00b7 nvim 0.9.5 \u00b7 take 3",
+  "cursor": {
+   "row_text": "\u00b7\u00b7",
+   "col": 4
+  },
+  "callouts": [
+   {
+    "from": "Two blank lines",
+    "to": "The line above this one",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "lit: lines 11\u201314",
+    "legend": "Cursor on line 12. Lines 11\u201314 are lit, matching limelight on the same line."
+   },
+   {
+    "from": "\u00b7\u00b7",
+    "tag": "two spaces",
+    "legend": "Line 12 holds only two spaces (your <code>listchars</code> shows them as <code>\u00b7\u00b7</code>). It counts as a paragraph break.",
+    "span": "\u00b7\u00b7"
+   }
+  ]
+ },
+ {
+  "id": "06-textchanged",
+  "src": "snaps/textchanged.full.ans",
+  "title": "The text changes but the cursor does not move: the light still updates",
+  "prov": "indigo-galaxy \u00b7 18:51:58 UTC \u00b7 nvim 0.9.5 \u00b7 take 3",
+  "cursor": {
+   "row_text": "The line above this one",
+   "col": 4
+  },
+  "callouts": [
+   {
+    "from": ":call setline",
+    "span": ":call setline(14, 'Line 14 was blank; now it is text.')",
+    "tag": "edit line 14",
+    "legend": "<code>setline()</code> turns blank line 14 into text without moving the cursor. Only the TextChanged hook can see that."
+   },
+   {
+    "from": "The line above this one",
+    "to": "One-line paragraph.",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "lit: lines 13\u201316",
+    "legend": "Lines 13\u201315 now form one paragraph, lit through blank line 16. Before the edit only 13\u201314 were lit (screenshot 5 shows the neighbourhood)."
+   },
+   {
+    "from": "13,1",
+    "span": "13,1",
+    "tag": "cursor: still 13",
+    "legend": "Ruler: the cursor is still on line 13.",
+    "tagpos": "left"
+   }
+  ]
+ },
+ {
+  "id": "07-insert",
+  "src": "snaps/insert.full.ans",
+  "title": "Insert mode: a new line joins the lit paragraph as you type",
+  "prov": "indigo-galaxy \u00b7 18:52:06 UTC \u00b7 nvim 0.9.5 \u00b7 take 3",
+  "cursor": {
+   "row_text": "It grows as you type.",
+   "col": 25
+  },
+  "callouts": [
+   {
+    "from": "One-line paragraph.",
+    "to": "It grows as you type.",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "lit: lines 15\u201317",
+    "legend": "<code>o</code> on line 15 opened line 16. The typed text is lit at once with its paragraph (CursorMovedI)."
+   },
+   {
+    "from": "-- INSERT --",
+    "span": "-- INSERT --",
+    "tag": "still typing",
+    "legend": "Still in Insert mode: the screen updated mid-edit."
+   }
+  ]
+ },
+ {
+  "id": "08-split",
+  "src": "snaps/split.full.ans",
+  "title": "Split: each window lights its own paragraph",
+  "prov": "indigo-galaxy \u00b7 18:52:12 UTC \u00b7 nvim 0.9.5 \u00b7 take 3",
+  "cursor": {
+   "row_text": "- because there is no blank",
+   "col": 24
+  },
+  "callouts": [
+   {
+    "from": "Limelight dims everything",
+    "to": "The idea is old",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "top: lit 3\u20135",
+    "legend": "Top window, cursor on line 3: lines 3\u20135 lit."
+   },
+   {
+    "from": "- lists work the same way",
+    "to": "- because there is no blank",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "bottom: lit 18\u201321",
+    "legend": "Bottom (current) window, cursor on line 20: lines 18\u201321 lit. The text has 24 lines now because of the line typed in screenshot 7."
+   },
+   {
+    "from": "scratchpad/proof/notes.md",
+    "tag": "one buffer, two windows",
+    "legend": "Same buffer in both windows. Each window keeps its own dim match.",
+    "span": "/tmp/claude-1000/s/622345803007/scratchpad/proof/notes.md"
+   }
+  ]
+ },
+ {
+  "id": "09-split-off",
+  "src": "snaps/split_off.full.ans",
+  "title": ":Limelight again turns it off in every window at once",
+  "prov": "indigo-galaxy \u00b7 18:52:16 UTC \u00b7 nvim 0.9.5 \u00b7 take 3",
+  "callouts": [
+   {
+    "from": "# Notes on focus",
+    "to": "The line above this one",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "top: nothing dimmed",
+    "legend": "The top window is clean, though the cursor never entered it."
+   },
+   {
+    "from": "scratchpad/proof/notes.md",
+    "to": "- because there is no blank",
+    "from_row_offset": 1,
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "bottom: nothing dimmed",
+    "legend": "The current window is clean too. Stock limelight clears only the current window here; others stay dim until entered (checked: matches [2, 2] \u2192 [0, 2])."
+   },
+   {
+    "from": ":Limelight ",
+    "span": ":Limelight",
+    "tag": "toggle off",
+    "legend": "The same <code>:Limelight</code> command toggles it off."
+   }
+  ]
+ },
+ {
+  "id": "10-focus",
+  "src": "snaps/focus.full.ans",
+  "title": "With your :Focus (Goyo stand-in), toggled by [L",
+  "prov": "indigo-galaxy \u00b7 18:52:23 UTC \u00b7 nvim 0.9.5 \u00b7 take 3",
+  "cursor": {
+   "row_text": "A paragraph is a run",
+   "col": 13
+  },
+  "callouts": [
+   {
+    "from": "A paragraph is a run",
+    "to": "Jump with }",
+    "to_row_offset": 1,
+    "col0": 12,
+    "col1": 100,
+    "tag": "lit: lines 6\u20139",
+    "legend": "Inside Focus mode the paragraph under the cursor stays lit; the rest is dimmed.",
+    "tagpos": "in"
+   },
+   {
+    "from": "Focus mode is on",
+    "span": "Focus mode is on",
+    "tag": ":Focus w=76, then [L",
+    "legend": "<code>:Focus w=76</code> centred the text, then <code>[L</code> (<code>&lt;leader&gt;L</code>, your leader is <code>[</code>) toggled Limelight. The <code>1,0-1 Top</code> ruler belongs to Focus's bottom pad window, not the text."
+   }
+  ]
+ },
+ {
+  "id": "11-vim91",
+  "src": "extra/vim91_on_l6.demo.ans",
+  "title": "Same keys in Vim 9.1 with your real vimrc",
+  "prov": "indigo-galaxy \u00b7 18:52:44 UTC \u00b7 Vim 9.1.16 (vim.basic) \u00b7 outside the recording",
+  "cursor": {
+   "row_text": "A paragraph is a run",
+   "col": 4
+  },
+  "callouts": [
+   {
+    "from": "A paragraph is a run",
+    "to": "Jump with }",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "lit: lines 6\u20139",
+    "legend": "Vim 9.1 draws the same lit range as Neovim, in colour 240."
+   },
+   {
+    "from": ":Limelight",
+    "span": ":Limelight",
+    "tag": "Vim 9.1",
+    "legend": "Captured from <code>vim.basic</code>, not the <code>vim</code> \u2192 nvim alternative."
+   }
+  ]
+ },
+ {
+  "id": "12-light",
+  "src": "extra/light_on_l6.demo.ans",
+  "theme": "light",
+  "title": "Light background: dimmed text switches to colour 250",
+  "prov": "indigo-galaxy \u00b7 18:52:47 UTC \u00b7 nvim 0.9.5, BG_COLOR=light \u00b7 outside the recording",
+  "cursor": {
+   "row_text": "A paragraph is a run",
+   "col": 4
+  },
+  "callouts": [
+   {
+    "from": "A paragraph is a run",
+    "to": "Jump with }",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "lit: lines 6\u20139",
+    "legend": "Started with <code>BG_COLOR=light</code>, as your config expects for a light terminal. The dim colour follows <code>background</code> and becomes 250 (light grey)."
+   },
+   {
+    "from": "# Notes on focus",
+    "to": "The idea is old",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "dimmed: colour 250",
+    "legend": "Rendered here on a light background, as a light terminal would show it. The cells are exactly as tmux captured them."
+   }
+  ]
+ }
+]

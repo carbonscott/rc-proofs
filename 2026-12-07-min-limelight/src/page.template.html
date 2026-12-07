@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>min-limelight proof run (rc #7)</title>
+<meta name="claude:search" content="Proof report for a minimal Vim and Neovim plugin that dims every line outside the paragraph under the cursor, a 54-line stand-in for limelight.vim. A reader plays an annotated terminal screencast with chapters, reads checks of expected against measured results, and studies annotated screenshots of the real editor. Lab-notebook layout with verdict cards, tables and terminal pictures.">
+<style>
+/* VOICE: lab notebook, clinical and calm; verdicts first.
+   IDEA: the page behaves like a bench test record for an editor plugin.
+   PICTURE: the real terminal, captured cell by cell, with numbered boxes.
+   COLOUR and TYPE: white sheet, ink, one ultramarine accent, pass green, warn amber; Inter + JetBrains Mono.
+   LAYOUT: one reading column, terminal pictures at full column width, chapters beside the player. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap');
+:root {
+  --bg: #F5F6F8; --surface: #FFFFFF; --fg: #14161A; --muted: #5A6372; --line: #D9DEE5;
+  --accent: #1D2BD8; --pass: #1B7442; --warn: #9A5600; --fail: #B3261E; --code: #ECEFF3; --term: #121417;
+  --sans: Inter, "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0D0E12; --surface: #15171C; --fg: #E6E8EC; --muted: #9AA3B0; --line: #2A2E36;
+  --accent: #8C97FF; --pass: #5DC98C; --warn: #E2A54C; --fail: #FF7A70; --code: #1C1F26; --term: #08090B; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0D0E12; --surface: #15171C; --fg: #E6E8EC; --muted: #9AA3B0; --line: #2A2E36;
+  --accent: #8C97FF; --pass: #5DC98C; --warn: #E2A54C; --fail: #FF7A70; --code: #1C1F26; --term: #08090B; color-scheme: dark }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); overflow-x: clip; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 32px max(16px, 4vw) 64px; display: grid; gap: 44px; }
+section { display: grid; gap: 14px; }
+h1, h2, h3 { font-weight: 600; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 4.4vw, 46px); letter-spacing: -0.015em; }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font: 400 0.8rem/1.5 var(--mono); color: var(--muted); }
+.lede { font-size: 1.1rem; }
+.muted { color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+code { background: var(--code); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.verdicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.verdict { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.verdict .k { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.verdict .v { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip { font: 600 0.72rem/1 var(--mono); letter-spacing: 0.05em; padding: 4px 7px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+.chip.pass { color: var(--pass); } .chip.warn { color: var(--warn); } .chip.fail { color: var(--fail); } .chip.info { color: var(--muted); }
+.term { background: var(--term); border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.player-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .player-grid { grid-template-columns: minmax(0, 1fr); } }
+.chapters { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.chapters button { width: 100%; min-height: 44px; text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 8px; color: var(--fg);
+  font: 0.88rem/1.35 var(--sans); cursor: pointer; display: grid; grid-template-columns: 44px 1fr; gap: 8px; }
+.chapters button:hover { background: var(--code); }
+.chapters button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.chapters .t { font-family: var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.chapters small { display: block; color: var(--muted); font: 0.74rem var(--mono); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 600 0.78rem/1.3 var(--sans); color: var(--muted); white-space: nowrap; }
+td.num { font-family: var(--mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td small { color: var(--muted); display: block; margin-top: 4px; }
+figure { margin: 0; display: grid; gap: 8px; align-content: start; }
+figure img { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+figcaption { font-size: 0.88rem; color: var(--muted); }
+figcaption b { color: var(--fg); font-family: var(--mono); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+.shots { display: grid; gap: 30px; }
+.findings { margin: 0; padding-left: 1.3em; display: grid; gap: 12px; max-width: 82ch; }
+.findings li::marker { color: var(--muted); font-family: var(--mono); }
+pre { margin: 0; background: var(--code); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font: 0.82rem/1.55 var(--mono); }
+.codehead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.copy { min-height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 0.85rem var(--sans); cursor: pointer; }
+.copy:focus-visible { outline: 2px solid var(--accent); }
+details { border-top: 1px solid var(--line); padding-top: 14px; }
+details summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+details > div { display: grid; gap: 10px; margin-top: 12px; }
+details details { border: 0; padding-top: 4px; }
+.diagram { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 12px; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 640px; height: auto; color: var(--fg); font: 13px var(--sans); }
+.diagram rect { fill: var(--bg); stroke: var(--line); stroke-width: 1.3; }
+.diagram rect.hot { stroke: var(--accent); stroke-width: 1.8; }
+.diagram text { fill: currentColor; font-weight: 600; }
+.diagram text.sub, .diagram text.lbl { fill: var(--muted); font-weight: 400; font-size: 11.5px; }
+.diagram text.sub { font-family: var(--mono); }
+.diagram .edge { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.diagram .dashed { stroke-dasharray: 4 3; }
+.diagram .ah { fill: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+{{PLAYER_CSS}}
+</style></head><body>
+<div class="wrap">
+  <header style="display:grid; gap:12px">
+    <div class="eyebrow">indigo-galaxy (exe.dev VM) · user exedev · 2026-12-07, 18:38–19:13 UTC · carbonscott/rc pull request #7, head 6de5772 on master 0694cc5 · min-limelight.vim sha256 1e25598f3f7f… · Neovim 0.9.5 · Vim 9.1.16 · take recorded 18:51 UTC on the same file before it was committed; checks rerun at 6de5772, 19:12 UTC</div>
+    <h1>min-limelight: Limelight's paragraph dimming in 54 lines</h1>
+    <p class="lede">A one-file stand-in for <code>junegunn/limelight.vim</code>, written in the style of your <code>vim-focus</code>. It lights exactly the lines limelight lights at every cursor position tested, in Neovim and in Vim. It works with your colour-less config, where stock limelight refuses to start. It also turns off cleanly in every window. Everything below comes from real runs on this host.</p>
+  </header>
+
+  <section aria-label="Verdicts">
+    <div class="verdicts">
+      <div class="verdict"><div class="k">Same lines as limelight <span class="chip pass">PASS</span></div>
+        <div class="v">39 cursor positions × 2 editors, 0 differences<br>+ 4 edge-case files, identical</div></div>
+      <div class="verdict"><div class="k">Screen read-back <span class="chip pass">PASS</span></div>
+        <div class="v">13 of 13 recorded frames<br>+ Vim 9.1 frame + light-background frame</div></div>
+      <div class="verdict"><div class="k">Behaviour checks <span class="chip pass">PASS</span></div>
+        <div class="v">15 of 15 in Neovim, 15 of 15 in Vim<br>toggle · all windows/tabs off · colours · [L</div></div>
+      <div class="verdict"><div class="k">Size <span class="chip pass">54 LINES</span></div>
+        <div class="v">54 code lines in 1 file<br>limelight: 264 in 2 files (9-file repo)</div></div>
+      <div class="verdict"><div class="k">Rerun at PR head <span class="chip pass">PASS</span></div>
+        <div class="v">6de5772, 19:12 UTC: parity pass,<br>15/15 ×2 editors, 13/13 frames</div></div>
+      <div class="verdict"><div class="k">Speed <span class="chip warn">WARN</span></div>
+        <div class="v">prose: 0.03 ms per move (limelight ~0.1)<br>100k lines, no blank line: ~35 ms, as limelight</div></div>
+      <div class="verdict"><div class="k">Findings <span class="chip warn">2 FIXED · 1 OPEN</span></div>
+        <div class="v">2 bugs caught by the harness, fixed<br>worst-case speed inherited, left open</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Screencast: one unedited take, {{REC_LEN}} s</h2>
+    <p class="muted">Recorded with <code>asciinema</code> from a tmux client attached to the demo session, starting {{REC_START}} UTC. All keys were sent by a script through <code>tmux send-keys</code>; nobody typed. Pauses are shortened in playback, not cut. The tmux status line shows host and clock. Click a chapter to jump.</p>
+    <div class="player-grid">
+      <div class="term"><div id="player"></div></div>
+      <ol class="chapters">{{CHAPTERS}}</ol>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <figure class="diagram">
+      <svg viewBox="0 0 900 250" role="img" aria-label="Cursor, text and window events call s:dim, which runs two searches and replaces one match per window; :Limelight toggles the autocommands, and turning off deletes the match from every window in every tab.">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect x="10" y="20" width="210" height="64" rx="7"/><text x="22" y="45">Editor events</text><text class="sub" x="22" y="66">CursorMoved(I) TextChanged</text><text class="sub" x="22" y="79">WinEnter BufEnter</text>
+        <rect class="hot" x="270" y="20" width="180" height="64" rx="7"/><text x="282" y="45">s:dim()</text><text class="sub" x="282" y="66">search() back + forward</text><text class="sub" x="282" y="79">flag n: cursor stays</text>
+        <rect x="490" y="20" width="180" height="64" rx="7"/><text x="502" y="45">1 match per window</text><text class="sub" x="502" y="66">id 4747</text><text class="sub" x="502" y="79">\%&lt;top l \| \%&gt;bot l</text>
+        <rect x="720" y="20" width="170" height="64" rx="7"/><text x="732" y="45">LimelightDim</text><text class="sub" x="732" y="66">ctermfg 240 dark</text><text class="sub" x="732" y="79">ctermfg 250 light</text>
+        <rect x="10" y="160" width="210" height="64" rx="7"/><text x="22" y="185">:Limelight · [L</text><text class="sub" x="22" y="206">toggle; :Limelight! = off</text>
+        <rect x="270" y="160" width="180" height="64" rx="7"/><text x="282" y="185">s:on() / s:off()</text><text class="sub" x="282" y="206">augroup MinLimelight</text>
+        <rect x="490" y="160" width="180" height="64" rx="7"/><text x="502" y="185">getwininfo()</text><text class="sub" x="502" y="206">every window, every tab</text>
+        <rect x="720" y="160" width="170" height="64" rx="7"/><text x="732" y="185">ColorScheme</text><text class="sub" x="732" y="206">event → s:color()</text>
+        <path class="edge" d="M220,52 H266" marker-end="url(#arr)"/><text class="lbl" x="228" y="44">calls</text>
+        <path class="edge" d="M450,52 H486" marker-end="url(#arr)"/><text class="lbl" x="452" y="44">swaps</text>
+        <path class="edge" d="M670,52 H716" marker-end="url(#arr)"/><text class="lbl" x="676" y="44">drawn</text>
+        <path class="edge" d="M220,192 H266" marker-end="url(#arr)"/><text class="lbl" x="222" y="184">toggles</text>
+        <path class="edge dashed" d="M320,160 V122 H110 V88" marker-end="url(#arr)"/><text class="lbl" x="122" y="140">on: hooks the events</text>
+        <path class="edge" d="M450,192 H486" marker-end="url(#arr)"/><text class="lbl" x="458" y="184">off</text>
+        <path class="edge" d="M580,160 V88" marker-end="url(#arr)"/><text class="lbl" x="588" y="128">matchdelete everywhere</text>
+        <path class="edge" d="M805,160 V88" marker-end="url(#arr)"/><text class="lbl" x="813" y="128">re-sets colour</text>
+      </svg>
+      <figcaption>Each event runs two <code>search()</code> calls with the <code>n</code> flag, so the cursor never moves. They find the paragraph's first line and the blank line closing it. The one dim match in the window is swapped only when that range changes. Turning off walks every window in every tab.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>The code</h2>
+    <div class="codehead"><p class="muted"><code>bundle/vim-min-limelight/min-limelight.vim</code> at 6de5772, below its MIT licence header. <code>runtimepath.vim</code> gets one new <code>source</code> line after <code>vim-focus</code>. These two files are the whole of pull request #7.</p>
+      <button class="copy" type="button" data-copy="plugin-src">Copy</button></div>
+    <pre id="plugin-src">{{PLUGIN_SRC}}</pre>
+  </section>
+
+  <section>
+    <h2>Checks: expected versus measured</h2>
+    <p class="muted">Ground truth for the paragraph rule: lit ranges for all 23 lines of the test note, derived by hand from limelight's rule and saved at 18:38 UTC before any run. The real limelight.vim was then run on the same positions as a reference.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Check</th><th>Expected</th><th>Measured</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Paragraph rule, Neovim 0.9.5: every line of the note, first and last column (39 positions)</td><td>hand-written lit ranges</td><td>min-limelight 0 mismatches; limelight 0 mismatches</td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td>Same, Vim 9.1.16</td><td>hand-written lit ranges</td><td>min-limelight 0 mismatches; limelight 0 mismatches</td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td>Edge files: empty, one line, all blank, leading blanks (17 positions × 2 editors)</td><td>same dimmed lines as limelight</td><td>identical in all 34</td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td>Loads from your real config (<code>~/.vimrc</code> via <code>init.vim</code> in Neovim; <code>-u ~/.vimrc</code> in Vim)</td><td><code>:Limelight</code> and <code>[L</code> defined, no error from the plugin</td><td>both defined in both editors<small>Vim headless also prints E529 from <code>basicconfig.vim:56</code>, which predates this plugin.</small></td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td>Toggle on, then off</td><td>autocmds 1 → 0, match 1 → 0</td><td>1 → 0, 1 → 0</td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td><code>:Limelight!</code> while already off</td><td>stays off, no error</td><td>off, no error</td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td>3 windows in 2 tabs, then <code>:Limelight!</code></td><td>dim match in every window, then none</td><td>[1, 1, 1] → [0, 0, 0]<small>Stock limelight on 2 windows: [2, 2] → [0, 2].</small></td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td><code>:colorscheme default</code> while on</td><td>dim colour re-set for the current background</td><td>Neovim 240; Vim 250<small>Vim's own <code>colors/default.vim</code> resets <code>background</code> to light, so 250 is right.</small></td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td>Control: <code>:hi clear</code> with no ColorScheme event</td><td>colour wiped (shows the hook matters)</td><td>wiped in both</td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td><code>set background=light</code>, then on</td><td>ctermfg 250</td><td>250 in both</td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td><code>let g:LIMELIGHT_FG = 244</code></td><td>ctermfg 244</td><td>244 in both</td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td><code>[L</code> (your leader is <code>[</code>)</td><td>toggles on, then off</td><td>on, off in both</td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td>Recorded screen, 13 frames (read-back below)</td><td>lit/dimmed lines per frame, written before the take</td><td>13 of 13 match</td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td>All of the above, rerun at the pull request's head 6de5772 (19:12 UTC; no recording)</td><td>same results</td><td>parity 0 mismatches ×2 editors; behaviour 15/15 ×2; screen 13/13<small>HOME pointed at the branch's worktree; <code>:scriptnames</code> showed min-limelight and the merged min-easymotion loaded from it.</small></td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td>Speed: 100k-line prose file, blank line every 6, 2,000 cursor moves</td><td>well under a frame (16 ms)</td><td class="num">0.032 ms nvim · 0.038 ms vim<small>limelight 0.093 · 0.134 ms</small></td><td><span class="chip pass">PASS</span></td></tr>
+        <tr><td>Speed, worst case: 100k lines with no blank line at all</td><td>under a frame</td><td class="num">36.9 ms nvim · 32.8 ms vim<small>limelight 36.9 · 32.6 ms (same searches)</small></td><td><span class="chip warn">WARN</span><small>Finding 3.</small></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Screenshots from the real run</h2>
+    <p class="muted">Each picture is a <code>tmux capture-pane -e</code> snapshot from the recorded take, drawn cell by cell in the colours tmux reported. Numbered boxes were placed by searching the captured text, and the grey block marks the cursor. Pictures 11 and 12 were captured right after the take, outside the recording.</p>
+    <div class="pair">{{SHOT_PAIR}}</div>
+    <div class="shots">{{SHOTS}}</div>
+  </section>
+
+  <section>
+    <h2>Independent read-back of the screen</h2>
+    <p class="muted"><code>readback.py</code> reads only the terminal cells tmux captured; it shares no code with the plugin. A buffer line counts as dimmed when its cells are drawn in the dim colour; even an empty line carries one coloured end-of-line cell. Rows are matched to buffer lines by their text. Expectations were saved in <code>expected_screens.json</code> before take 2; the Focus frame's line moved from 22 to 6 before take 3.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Frame</th><th>Time (UTC)</th><th>Expected</th><th>Measured on screen</th><th>Colour checked</th><th>Verdict</th></tr></thead>
+      <tbody>{{READBACK_ROWS}}</tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Findings</h2>
+    <ol class="findings">
+      <li><span class="chip pass">FIXED</span> <b>A comment after <code>return</code> broke the first draft.</b> Vim parsed <code>return " same paragraph…</code> as a string expression and raised E114 on every cursor move. The parity harness caught it before any screen run. The comment now sits on its own line (<code>min-limelight.vim:66</code>).</li>
+      <li><span class="chip pass">FIXED</span> <b>Reading <code>g:LIMELIGHT_FG</code> once at load time could throw later.</b> The behaviour test unset the variable and the next toggle raised E121. The colour is now read with <code>get()</code> each time it is set (<code>min-limelight.vim:58</code>), which also lets you change it at any time.</li>
+      <li><span class="chip warn">OPEN</span> <b>Cost grows with the distance to the nearest blank line.</b> In a 100k-line file with no blank line, each cursor move costs about 35 ms, exactly as in limelight, because both search to the file's ends. Bounding the two searches (for example ±5,000 lines) would fix it, at the price of exact limelight parity inside giant paragraphs. I left it out to keep the plugin minimal; it's a two-argument change if you want it.</li>
+      <li><span class="chip info">NOTE</span> <b>Stock limelight turns off only in the current window.</b> With two windows, <code>:Limelight!</code> left the other window dimmed ([2, 2] → [0, 2] dim matches) until you enter it. min-limelight clears every window in every tab at once (screenshot 9).</li>
+      <li><span class="chip info">PRE-EXISTING</span> <b>Things seen along the way that are not this plugin.</b> (a) In Focus mode the command-line ruler reads <code>1,0-1 Top</code>: with <code>laststatus=0</code> it shows the last window, Focus's bottom pad (checked over RPC: cursor was in window 3, line 22). (b) In take 1, entering Focus after <code>:only</code> left the view scrolled to the end of the file; cause not verified. (c) <code>basicconfig.vim:56</code> (<code>let &amp;term=&amp;term</code>) raises E529 in headless <code>vim -es</code> only. (d) Your <code>cnoremap () ()&lt;Left&gt;</code> rewrites <code>()</code> typed on the command line, which garbled one of my probes.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Not covered</h2>
+    <ol class="findings">
+      <li>GUI Vim and <code>termguicolors</code>. The plugin sets a fixed grey <code>guifg</code> (#585858 or #bcbcbc), but no GUI or true-colour run was made. <code>g:LIMELIGHT_FG</code> only sets the cterm colour.</li>
+      <li>Vim before 8.1.1084 and Neovim before 0.5. The plugin skips loading there by design; that path was not run.</li>
+      <li>Limelight features left out on purpose: the blend coefficient, visual-range mode and operator, <code>g:limelight_bop</code>/<code>eop</code>, <code>paragraph_span</code>, priority setting, Goyo hooks.</li>
+      <li>Folds, very long wrapped lines, conceal, terminal buffers, and interplay with your other match-based plugins (hlsearch, blinkcursor, min-easymotion shading) beyond Focus.</li>
+      <li>The <code>BufEnter</code> hook (dims at once after <code>:e other-file</code>) is registered and exercised by the tab test, but has no screen frame of its own.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Run it again</h2>
+    <p class="muted">The scripts are in <a href="src/index.html"><code>src/</code></a> beside this page. They ran from a scratch folder on indigo-galaxy, whose paths are written into them; set <code>REFDIR</code> to a clone of limelight.vim. The two Vim harnesses are also in the audit trail below.</p>
+    <pre>cd /tmp/claude-1000/s/622345803007/scratchpad/proof
+export REFDIR=$PWD/../ref/limelight.vim     # git clone https://github.com/junegunn/limelight.vim
+# 1. paragraph parity vs. hand-written expectations and real limelight, both editors
+for f in notes.md empty.txt one.txt allblank.txt leading.txt; do for impl in mine ref; do
+  IMPL=$impl OUT=parity/$impl.nvim.$f.tsv nvim --headless -u NONE -i NONE -n -S harness.vim $f
+  IMPL=$impl OUT=parity/$impl.vim.$f.tsv vim.basic -N -u NONE -i NONE -n -es -S harness.vim $f &lt;/dev/null
+done; done; python3 check_parity.py
+# 2. behaviour with your real config
+OUT=beh.nvim.txt nvim --headless -i NONE -n -S behaviour.vim notes.md
+OUT=beh.vim.txt vim.basic -u ~/.vimrc -i NONE -n -es -S behaviour.vim notes.md &lt;/dev/null
+# 3. recorded take + screen read-back (see the audit trail for the tmux/asciinema start lines)
+./drive.sh &amp;&amp; python3 readback.py snaps
+# 4. pictures and this page
+../venv/bin/python shots.py shots.json &amp;&amp; python3 build_page.py</pre>
+  </section>
+
+  <details>
+    <summary>Audit trail</summary>
+    <div>
+      <p><b>Takes.</b> Three takes, same script. Take 1 was discarded: tmux treats a bare <code>;</code> as a command separator, so it vanished from the typed <code>setline()</code> text, and the Focus view was scrolled to the end of the file. Take 2 passed 13 of 13 but was discarded for looks: its Focus frame had the cursor on the last visible line, so only one lit line showed. Take 3 changed that step from <code>22G</code> to <code>6G</code>, with the new expectation saved first, and is the take shown. Take 1 and 2 captures are kept in <code>take1/</code> and <code>take2/</code>.</p>
+      <p><b>Corrections to my own tests.</b> The Vim colour checks first read empty strings because headless <code>vim -es</code> has no terminal colours. They now ask for the cterm attribute explicitly. My expectation of 240 after <code>:colorscheme default</code> was wrong for Vim, which resets <code>background</code> to light. The check now follows <code>background</code>.</p>
+      <p><b>How the take was made.</b> Demo server <code>tmux -L mll -f demo.tmux.conf new-session -d -s demo -x 100 -y 30 'bash --norc --noprofile'</code> with <code>LANG=C.UTF-8 BG_COLOR=dark</code> and a clock prompt. Recorder: a second server running <code>asciinema rec -c 'env -u TMUX tmux -L mll attach -t demo'</code> in a 100×30 pane. <code>drive.sh</code> sent every key and logged chapter times. Chapter labels on this page were reworded from the script's log, and two were corrected: line 6's range is 6–9, and on line 9 only the paragraph above stays lit. Times are unchanged.</p>
+      <p><b>Player setting.</b> An early build set the player's <code>poster</code> option. In headless Chromium that made the first chapter jump past the poster frame drop text from rows already on screen; the same cast replayed in <code>pyte</code> was complete. Without a poster, every jump rendered correctly, so this page uses none.</p>
+      <p><b>Outside the recording.</b> Frames 11 (Vim 9.1) and 12 (light background) at 18:52:44 and 18:52:47 UTC. The probes of Focus's window layout ran in a separate tmux server, <code>probe</code>.</p>
+      <p><b>From working tree to pull request.</b> The take ran against the new file while it was still uncommitted in <code>~/.vim</code> on 614c71e. It was then committed as 6de5772 on branch <code>min-limelight</code>, based on master 0694cc5 (which includes rc #6, the min-easymotion change), with a byte-identical file (sha256 1e25598f3f7f…). Parity, behaviour and the 13-frame screen run were then repeated at 6de5772, all passing. For that rerun a temporary HOME had <code>.vim</code> pointing at the branch's worktree and <code>.vimrc</code> pointing at the repository's own <code>rc/.vimrc</code> (identical to <code>~/.vimrc</code>). <code>notes.md</code> was never saved (every session quit with <code>:qa!</code>).</p>
+      <p><b>Cleanup and privacy.</b> The tmux servers mll, rec, probe and ex were stopped. No secrets were on screen. The page was searched for your email address and it does not appear.</p>
+      <details><summary>Parity summary (check_parity.py)</summary><pre>{{PARITY}}</pre></details>
+      <details><summary>Behaviour results, Neovim</summary><pre>{{BEH_N}}</pre></details>
+      <details><summary>Behaviour results, Vim 9.1</summary><pre>{{BEH_V}}</pre></details>
+      <details><summary>Timing raw output</summary><pre>{{PERF}}</pre></details>
+      <details><summary>expected.tsv (cursor line, first lit, last lit), saved before any run</summary><pre>{{EXPECTED_TSV}}</pre></details>
+      <details><summary>harness.vim</summary><pre>{{HARNESS}}</pre></details>
+      <details><summary>behaviour.vim</summary><pre>{{BEHAVIOUR}}</pre></details>
+    </div>
+  </details>
+</div>
+
+{{PLAYER_JS}}
+<script type="application/octet-stream" id="cast-gz">{{CAST_B64}}</script>
+<script>
+{
+  (async function () {
+    var el = document.getElementById("player");
+    try {
+      var b64 = document.getElementById("cast-gz").textContent.trim();
+      var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+      var text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+      var player = AsciinemaPlayer.create({ data: text }, el, { fit: "width", idleTimeLimit: 2 });
+      window.__player = player;
+      document.querySelectorAll("[data-marker]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          Promise.resolve(player.seek({ marker: Number(b.dataset.marker) })).then(function () { player.play(); });
+        });
+      });
+    } catch (e) {
+      el.textContent = "The recording could not load in this browser (" + e + "). A current Chrome, Firefox or Safari is needed.";
+      el.style.cssText = "color:#ddd;padding:16px;font:14px/1.5 sans-serif";
+    }
+  })();
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = document.getElementById(b.dataset.copy).textContent;
+      Promise.resolve().then(function () { return navigator.clipboard.writeText(t); })
+        .then(function () { b.textContent = "Copied"; }, function () { b.textContent = "Copy failed: select the text"; });
+    });
+  });
+}
+</script>
+</body></html>

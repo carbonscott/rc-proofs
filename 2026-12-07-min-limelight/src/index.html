@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scripts for the min-limelight proof</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f26}code{font:14px ui-monospace,monospace}li{margin:.3rem 0}</style></head><body>
+<h1>Scripts for the min-limelight proof</h1>
+<p>The <a href="../index.html">proof page</a> was made with these files, in this order. They ran from a scratch folder on indigo-galaxy; its paths are written into them. <code>REFDIR</code> must point at a clone of <a href="https://github.com/junegunn/limelight.vim">limelight.vim</a>, used as the reference.</p>
+<ol>
+<li><a href="notes.md"><code>notes.md</code></a>: the 23-line test note, with double blanks, a spaces-only line and a last paragraph that runs to the end of the file.</li>
+<li><a href="expected.tsv"><code>expected.tsv</code></a>: for each cursor line, the first and last lit line, written by hand before any run.</li>
+<li><a href="harness.vim"><code>harness.vim</code></a> and <a href="check_parity.py"><code>check_parity.py</code></a>: move the cursor to every line, read back which lines the dim match covers, and compare with <code>expected.tsv</code> and with limelight.vim, in Neovim and Vim.</li>
+<li><a href="behaviour.vim"><code>behaviour.vim</code></a>: 15 checks with the real vimrc (toggle, off in all windows and tabs, colours, mapping).</li>
+<li><a href="perf.vim"><code>perf.vim</code></a> and <a href="offcheck.vim"><code>offcheck.vim</code></a>: timing on 100k-line files, and how stock limelight turns off with two windows.</li>
+<li><a href="demo.tmux.conf"><code>demo.tmux.conf</code></a> and <a href="drive.sh"><code>drive.sh</code></a>: the recorded take; every key goes through <code>tmux send-keys</code>, and the screen is snapshotted with <code>capture-pane -e</code>.</li>
+<li><a href="expected_screens.json"><code>expected_screens.json</code></a>, <a href="ansi.py"><code>ansi.py</code></a> and <a href="readback.py"><code>readback.py</code></a>: the independent read-back of the captured terminal cells.</li>
+<li><a href="shots.json"><code>shots.json</code></a> and <a href="shots.py"><code>shots.py</code></a>: draw the annotated screenshots (Playwright, 2×).</li>
+<li><a href="page.template.html"><code>page.template.html</code></a> and <a href="build_page.py"><code>build_page.py</code></a>: build the single-file page; <a href="verify_final.py"><code>verify_final.py</code></a> clicks every chapter in headless Chromium.</li>
+<li><code>vendor/</code>: <a href="vendor/asciinema-player.min.js">asciinema-player 3.17.0</a> (Apache-2.0) and <a href="vendor/asciinema-player.css">its stylesheet</a>, as inlined in the page.</li>
+</ol></body></html>
