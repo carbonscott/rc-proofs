@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scripts for the min-limelight Vim 8.0 proof</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f26}code{font:14px ui-monospace,monospace}li{margin:.3rem 0}</style></head><body>
+<h1>Scripts for the min-limelight Vim 8.0 proof</h1>
+<p>The <a href="../index.html">proof page</a> was made with these files and with the scripts of the <a href="../../2026-12-07-min-limelight/src/index.html">rc #7 proof</a> (fixture, parity harness, behaviour checks, screen driver).</p>
+<ol>
+<li><a href="build.sh"><code>build.sh</code></a>: builds Vim 8.0.0000 and 8.0.1763 from source inside bubblewrap.</li>
+<li><a href="vim80-0000"><code>vim80-0000</code></a> and <a href="vim80-1763"><code>vim80-1763</code></a>: run each build inside bubblewrap (read-only system, no network, one writable results folder, scratch <code>/var/tmp</code> as <code>TMPDIR</code>).</li>
+<li><a href="offside.vim"><code>offside.vim</code></a>: what <code>:Limelight!</code> must not disturb (tab, window, <code>wincmd p</code>, cursors, autocmds), for Neovim and Vim 8.1.1084+.</li>
+<li><a href="offside80.vim"><code>offside80.vim</code></a> and <a href="behaviour80.vim"><code>behaviour80.vim</code></a>: the same checks and the rc #7 behaviour suite, reading each window's state by visiting it, since Vim 8.0 has no <code>getmatches({win})</code>.</li>
+<li><a href="drive80-1763.sh"><code>drive80-1763.sh</code></a>: the rc #7 screen driver with <code>nvim</code> replaced by the sandboxed Vim 8.0.1763.</li>
+<li><a href="readback.py"><code>readback.py</code></a>: the screen read-back; it now skips the <code>^^^</code> status line Vim draws under <code>vim-focus</code>.</li>
+<li><a href="shots80.json"><code>shots80.json</code></a>: the three annotated pictures (drawn by the rc #7 <code>shots.py</code>).</li>
+</ol></body></html>

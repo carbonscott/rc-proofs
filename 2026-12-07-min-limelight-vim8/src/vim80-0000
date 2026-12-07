@@ -1,0 +1,6 @@
+#!/bin/sh
+# Vim 8.0.0000, built from source, run inside bubblewrap: read-only system,
+# no network, writable results folder only; swap files go to a scratch /var/tmp.
+exec bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /var/tmp --bind /tmp/claude-1000/s/622345803007/scratchpad/proof/vim8run /tmp/claude-1000/s/622345803007/scratchpad/proof/vim8run \
+  --unshare-all --die-with-parent --setenv TMPDIR /var/tmp --setenv VIMRUNTIME /tmp/claude-1000/s/622345803007/scratchpad/vim8/v8.0.0000/runtime \
+  /tmp/claude-1000/s/622345803007/scratchpad/vim8/v8.0.0000/src/vim -i NONE "$@"

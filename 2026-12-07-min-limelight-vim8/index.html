@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>min-limelight on Vim 8.0: proof (rc #8)</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:64rem;margin:2rem auto;padding:0 1rem;color:#1b1f26;background:#f6f7f9}
+h1{font-size:2rem;line-height:1.15;margin:.2rem 0 .6rem}h2{font-size:1.25rem;margin:2.2rem 0 .6rem}
+.eyebrow{font:13px/1.5 ui-monospace,monospace;color:#5a6372}p{max-width:72ch}
+code{font:14px ui-monospace,monospace;background:#eceff3;padding:0 .25em;border-radius:3px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.pair{grid-template-columns:1fr}}
+figure{margin:0}figure img{width:100%;height:auto;border:1px solid #d9dee5;border-radius:6px;background:#fff}
+figcaption{font-size:14px;color:#5a6372;margin-top:4px}
+.wrap{overflow-x:auto;border:1px solid #d9dee5;border-radius:8px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #e3e7ec}
+th{font-weight:600;color:#5a6372;white-space:nowrap}tr:last-child td{border-bottom:0}.ok{color:#1b7442;font-weight:600}
+li{margin:.35rem 0}
+</style></head><body>
+<div class="eyebrow">indigo-galaxy (exe.dev VM) · 2026-12-07, 19:40–20:26 UTC · carbonscott/rc pull request #8, head 284f2d8 on master e0addb8 · Vim 8.0.0000 and 8.0.1763 built from source in bubblewrap · Vim 9.1.16 · Neovim 0.9.5</div>
+<h1>min-limelight now loads on all of Vim 8</h1>
+<p>On Vim 8.0.1763 the plugin's version check (<code>patch-8.1.1084</code>) made it stop before defining <code>:Limelight</code>. Pull request #8 removes the check. Turning off now visits each window with <code>noautocmd</code> and deletes the match there, instead of using the two-argument <code>matchdelete()</code> that Vim 8.0 lacks. One file, +8/−7. The plugin is introduced in <a href="../2026-12-07-min-limelight/">rc #7's proof</a>.</p>
+
+<h2>Before and after, Vim 8.0.1763 with the real vimrc</h2>
+<div class="pair">
+<figure><img src="shots/v80-before.png" alt="master: E492 Not an editor command: Limelight, nothing dimmed"><figcaption>Master e0addb8: <code>E492: Not an editor command: Limelight</code>.</figcaption></figure>
+<figure><img src="shots/v80-after.png" alt="PR: lines 6-9 lit, the rest dimmed"><figcaption>This pull request, 284f2d8: same keys, lines 6–9 lit.</figcaption></figure>
+</div>
+<figure style="margin-top:16px"><img src="shots/v80-split-off.png" alt="both windows cleared after :Limelight off"><figcaption>The new off path on Vim 8.0.1763: both windows cleared, cursor back in its window.</figcaption></figure>
+
+<h2>Checks at head 284f2d8</h2>
+<div class="wrap"><table>
+<thead><tr><th>Check</th><th>Vim 8.0.0000</th><th>Vim 8.0.1763</th><th>Vim 9.1.16</th><th>Neovim 0.9.5</th></tr></thead>
+<tbody>
+<tr><td><code>:Limelight</code> defined with the real vimrc (master → this PR)</td><td>0 → 2</td><td>0 → 2</td><td>2 → 2</td><td>2 → 2</td></tr>
+<tr><td>Off with 4 windows in 2 tabs: all cleared; tab, window, <code>wincmd p</code> and cursors unchanged; no Win/Buf/Tab Enter/Leave autocmd fired; no error without a previous window</td><td class="ok">9/9</td><td class="ok">9/9</td><td class="ok">9/9 (both versions of the test)</td><td class="ok">9/9 (both versions)</td></tr>
+<tr><td>Behaviour suite from rc #7: toggle, <code>:Limelight!</code>, off across tabs, colorscheme reload, light background, <code>g:LIMELIGHT_FG</code>, <code>[L</code></td><td class="ok">15/15</td><td class="ok">15/15</td><td class="ok">15/15</td><td class="ok">15/15</td></tr>
+<tr><td>Paragraph parity: 39 cursor positions vs. hand-written ranges and limelight.vim, plus 4 edge files</td><td class="ok">0 mismatches</td><td class="ok">0 mismatches</td><td class="ok">0 mismatches</td><td class="ok">0 mismatches</td></tr>
+<tr><td>Screen read-back of rc #7's 13 frames, driven in tmux</td><td class="ok">13/13</td><td class="ok">13/13</td><td>—</td><td class="ok">13/13</td></tr>
+<tr><td>Mutation check: the off test against copies without <code>noautocmd</code> / without the restore lines</td><td colspan="3">—</td><td>fails "no autocmd fired" / fails tab, window, <code>wincmd p</code></td></tr>
+</tbody></table></div>
+<p>Two tests read state through <code>getmatches({win})</code> and <code>getcurpos({win})</code>, which Vim 8.0 lacks. For Vim 8.0 they read each window by visiting it instead (<code>offside80.vim</code>, <code>behaviour80.vim</code>). Both versions of the tests give the same results on Vim 9.1 and Neovim. The screen read-back reads only the terminal cells tmux captured.</p>
+<p>Reading Vim's own C sources at both 8.0 tags gives the same answer. Every builtin the plugin calls is in <code>evalfunc.c</code> with enough arguments allowed (<code>matchdelete</code> takes at most 1 there). <code>getwininfo()</code> returns <code>winid</code>, <code>winnr('#')</code> works, and <code>win_getid(0)</code> and <code>win_gotoid(0)</code> are silent no-ops. All six autocommand events and <code>:noautocmd</code> exist.</p>
+
+<h2>How Vim 8.0 ran here</h2>
+<ul>
+<li>Shallow clones of <code>github.com/vim/vim</code> at tags <code>v8.0.0000</code> and <code>v8.0.1763</code>. Each was built inside bubblewrap 0.9.0 with a read-only view of the system, no network, and only its own source tree writable (<a href="src/build.sh"><code>build.sh</code></a>). Both builds exited 0. 8.0.0000 printed 4 compiler warnings and 8.0.1763 none.</li>
+<li>Each test ran the build inside bubblewrap as well: read-only system, no network, one writable results folder, and a scratch <code>/var/tmp</code> used as <code>TMPDIR</code>. <code>TMPDIR</code> matters because the vimrc calls <code>system()</code> to read <code>$BG_COLOR</code>. Without it, the first runs reported <code>E483: Can't get temp file name</code>.</li>
+<li>HOME pointed at a folder whose <code>.vim</code> is the branch's worktree and whose <code>.vimrc</code> is the repository's <code>rc/.vimrc</code>, identical to the user's <code>~/.vimrc</code>.</li>
+</ul>
+
+<h2>Found along the way</h2>
+<ul>
+<li>Under <code>vim-focus</code>, Vim (not Neovim) fills the text window's status line with <code>^</code>. Focus gives <code>StatusLine</code> and <code>StatusLineNC</code> the same colours, and Vim then marks the current window that way. The read-back now skips that row. This is a <code>vim-focus</code> behaviour, unrelated to this change.</li>
+</ul>
+
+<h2>Not covered</h2>
+<ul>
+<li>Vim 8.1 and 8.2 releases between 8.0.1763 and 9.1 were not built. The code path is the same in all of them.</li>
+<li>GUI Vim; termguicolors; Neovim 0.10+.</li>
+<li>Running <code>:Limelight</code> from the command-line window (<code>q:</code>), where windows cannot be visited.</li>
+</ul>
+<p>Scripts: <a href="src/index.html"><code>src/</code></a>.</p>
+</body></html>

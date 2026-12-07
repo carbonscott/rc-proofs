@@ -1,0 +1,92 @@
+[
+ {
+  "id": "v80-before",
+  "src": "vim8run/before80/base_1763.demo.ans",
+  "title": "Before (master e0addb8): Vim 8.0.1763 has no :Limelight",
+  "prov": "indigo-galaxy \u00b7 20:24:55 UTC \u00b7 Vim 8.0.1763, built in bubblewrap",
+  "cursor": {
+   "row_text": "A paragraph is a run",
+   "col": 4
+  },
+  "callouts": [
+   {
+    "from": "E492",
+    "span": "E492: Not an editor command: Limelight",
+    "tag": ":Limelight",
+    "legend": "With the real vimrc, Vim 8.0.1763 says <code>E492: Not an editor command: Limelight</code>. The version check made the plugin <code>finish</code> before defining it."
+   },
+   {
+    "from": "# Notes on focus",
+    "to": "so nothing below it is dimmed.",
+    "col1": 80,
+    "tag": "nothing dimmed",
+    "legend": "Nothing is dimmed."
+   }
+  ]
+ },
+ {
+  "id": "v80-after",
+  "src": "vim8run/run80-1763/snaps/on_l6.demo.ans",
+  "title": "After (this PR 284f2d8): same Vim, same keys, lines 6\u20139 lit",
+  "prov": "indigo-galaxy \u00b7 20:25:18 UTC \u00b7 Vim 8.0.1763, built in bubblewrap",
+  "cursor": {
+   "row_text": "A paragraph is a run",
+   "col": 4
+  },
+  "callouts": [
+   {
+    "from": "A paragraph is a run",
+    "to": "Jump with }",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "lit: lines 6\u20139",
+    "legend": "The paragraph under the cursor and its closing blank line keep the default colour."
+   },
+   {
+    "from": "# Notes on focus",
+    "to": "The idea is old",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "dimmed: colour 240",
+    "legend": "The rest is drawn in colour 240, the same as in Neovim and Vim 9.1."
+   },
+   {
+    "from": ":Limelight",
+    "span": ":Limelight",
+    "tag": "now defined",
+    "legend": "<code>:Limelight</code> exists now."
+   }
+  ]
+ },
+ {
+  "id": "v80-split-off",
+  "src": "vim8run/run80-1763/snaps/split_off.demo.ans",
+  "title": "The new s:off() on Vim 8.0.1763: both windows cleared at once",
+  "prov": "indigo-galaxy \u00b7 20:25:54 UTC \u00b7 Vim 8.0.1763, built in bubblewrap",
+  "callouts": [
+   {
+    "from": "# Notes on focus",
+    "to": "The line above this one",
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "top: nothing dimmed",
+    "legend": "The window the cursor is not in is cleared too. The off path visits it with <code>noautocmd</code>, since Vim 8.0 cannot delete another window's match directly."
+   },
+   {
+    "from": "scratchpad/proof/notes.md",
+    "to": "- because there is no blank",
+    "from_row_offset": 1,
+    "to_row_offset": 1,
+    "col1": 80,
+    "tag": "bottom: nothing dimmed",
+    "legend": "The current window is cleared, and the cursor is back in it (ruler 20,1)."
+   },
+   {
+    "from": ":Limelight ",
+    "span": ":Limelight",
+    "tag": "toggle off",
+    "legend": "One <code>:Limelight</code> turned it off."
+   }
+  ]
+ }
+]
